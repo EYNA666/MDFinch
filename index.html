@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' ws://localhost:* ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'"
+    >
+    <style>
+      :root { --paper: #fff; background-color: var(--paper); }
+      @media (prefers-color-scheme: dark) {
+        :root { --paper: #191f1e; }
+      }
+    </style>
+    <title>MDFinch</title>
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">MDFinch</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="sidebar-toggle" class="quiet" type="button" aria-controls="sidebar" aria-expanded="true" title="切换侧栏（Ctrl+J）">侧栏</button>
+        <button id="open-file" type="button" title="打开文件（Ctrl+O）" aria-keyshortcuts="Control+O" disabled>打开</button>
+        <button id="save-file" class="primary" type="button" title="保存文件（Ctrl+S）" aria-keyshortcuts="Control+S" disabled>保存</button>
+      </div>
+      <div id="view-switch" class="view-switch" role="group" aria-label="文档视图" hidden>
+        <button type="button" data-view="read" aria-pressed="true">阅读</button>
+        <button type="button" data-view="split" aria-pressed="false">分栏</button>
+        <button type="button" data-view="source" aria-pressed="false">源码</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside id="sidebar" class="sidebar" aria-label="文档导航">
+        <div class="sidebar-switch" role="group" aria-label="侧栏视图">
+          <button id="files-tab" type="button" aria-controls="file-panel" aria-pressed="true">文件</button>
+          <button id="outline-tab" type="button" aria-controls="outline-panel" aria-pressed="false">大纲</button>
+        </div>
+        <section id="file-panel" class="sidebar-panel" aria-label="当前文件夹">
+          <p id="folder-name" class="sidebar-caption">当前文件夹</p>
+          <nav id="folder-files" class="navigation-list" aria-label="Markdown 文件">
+            <p class="sidebar-empty">打开文档后显示同目录的文件。</p>
+          </nav>
+        </section>
+        <section id="outline-panel" class="sidebar-panel" aria-label="文档大纲" hidden>
+          <nav id="outline" class="navigation-list outline" aria-label="标题">
+            <p class="sidebar-empty">文档中的标题会显示在这里。</p>
+          </nav>
+        </section>
+      </aside>
+
+      <main id="workspace" class="workspace" data-view="read">
+        <section id="empty-state" class="empty">
+          <div class="empty-content">
+            <h1>打开 Markdown 文件</h1>
+            <p>从文件夹选择一篇文档，或粘贴它的完整路径。</p>
+            <button id="empty-open" class="primary" type="button" disabled>选择文件</button>
+            <kbd>Ctrl+O</kbd>
+          </div>
+        </section>
+
+        <header id="document-heading" class="document-heading" hidden>
+          <div class="document-title">
+            <span id="file-name"></span>
+            <span id="dirty-mark" class="dirty-mark" aria-label="有未保存的更改" title="有未保存的更改" hidden></span>
+          </div>
+          <div id="file-path" class="file-path"></div>
+        </header>
+
+        <div id="document-panes" class="document-panes" hidden>
+          <section id="editor-panel" class="editor-panel" aria-label="源码" hidden>
+            <div class="pane-label">Markdown 源码</div>
+            <textarea id="editor" aria-label="Markdown 源文本" spellcheck="false"></textarea>
+          </section>
+          <section id="preview-panel" class="preview-panel" aria-label="预览" hidden>
+            <div class="pane-label">实时预览</div>
+            <div id="reading-panel" class="reading-panel" tabindex="0">
+              <article id="preview" class="markdown"></article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <footer class="status-bar">
+      <span id="document-format" hidden>Markdown · UTF-8</span>
+      <span id="status" role="status">正在连接桌面应用…</span>
+    </footer>
+
+    <dialog id="open-dialog" aria-labelledby="open-title">
+      <h2 id="open-title">打开 Markdown 文件</h2>
+      <nav class="picker-locations" aria-label="常用位置">
+        <button type="button" data-location="documents">文档</button>
+        <button type="button" data-location="downloads">下载</button>
+        <button type="button" data-location="desktop">桌面</button>
+      </nav>
+      <form id="open-form">
+        <label for="open-path">文件或文件夹路径</label>
+        <div class="picker-path">
+          <button id="folder-up" type="button" title="上一级文件夹" aria-label="上一级文件夹">↑</button>
+          <input id="open-path" type="text" spellcheck="false" required autofocus>
+          <button class="primary" type="submit">前往</button>
+        </div>
+      </form>
+      <p id="picker-status" class="picker-status" role="status" hidden></p>
+      <div id="picker-entries" class="navigation-list picker-entries" aria-label="文件夹内容"></div>
+      <div class="dialog-actions"><button id="cancel-open" type="button">取消</button></div>
+    </dialog>
+
+    <dialog id="discard-dialog" aria-labelledby="discard-title">
+      <form method="dialog">
+        <h2 id="discard-title">未保存的更改</h2>
+        <p>确定放弃对当前文件的更改吗？</p>
+        <div class="dialog-actions">
+          <button value="cancel" autofocus>继续编辑</button>
+          <button value="discard">放弃更改</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

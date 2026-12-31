@@ -1,0 +1,10 @@
+node_modules/
+bin/
+resources/
+dist/
+release/
+.tmp/
+.storage/
+.neustorage/
+neutralinojs.log
+*.log

@@ -1,0 +1,30 @@
+{
+  "name": "mdfinch",
+  "version": "0.4.4",
+  "description": "MDFinch is a lightweight offline Markdown viewer and editor for Windows.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "neu update",
+    "dev": "npm run build:web && neu run --disable-auto-reload",
+    "check": "tsc --noEmit",
+    "build:web": "npm run check && vite build",
+    "build": "npm run build:web && neu build --embed-resources",
+    "package:windows": "npm run build && node scripts/package-windows.mjs"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "@mdit/plugin-katex": "1.2.1",
+    "@neutralinojs/lib": "6.11.0",
+    "katex": "0.19.6",
+    "markdown-it": "15.3.0"
+  },
+  "devDependencies": {
+    "@neutralinojs/neu": "11.8.0",
+    "@types/markdown-it": "14.2.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "applicationId": "local.mdfinch",
+  "applicationName": "MDFinch",
+  "description": "MDFinch",
+  "version": "0.4.4",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.exit",
+    "filesystem.move",
+    "filesystem.readBinaryFile",
+    "filesystem.readDirectory",
+    "filesystem.remove",
+    "filesystem.writeBinaryFile",
+    "os.getPath",
+    "window.getSize",
+    "window.move",
+    "window.setSize",
+    "window.show"
+  ],
+  "modes": {
+    "window": {
+      "title": "MDFinch",
+      "width": 1200,
+      "height": 800,
+      "minWidth": 440,
+      "minHeight": 360,
+      "useLogicalPixels": true,
+      "center": true,
+      "hidden": true,
+      "maximize": false,
+      "useSavedState": false,
+      "enableInspector": false,
+      "exitProcessOnClose": false,
+      "injectGlobals": true,
+      "injectClientLibrary": false
+    }
+  },
+  "cli": {
+    "binaryName": "MDFinch",
+    "resourcesPath": "/resources/",
+    "binaryVersion": "6.11.0"
+  }
+}
