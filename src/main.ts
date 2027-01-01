@@ -1,7 +1,7 @@
-import { app, events, init, window as appWindow } from '@neutralinojs/lib';
+import { app, events, init, os, window as appWindow } from '@neutralinojs/lib';
 import { displayPath, isMarkdownPath, listFolder, loadDocument, parentPath, saveDocument, type MarkdownDocument } from './document';
 import { chooseMarkdownFile } from './file-picker';
-import { renderMarkdown } from './markdown';
+import { renderMarkdown, type MarkdownLink } from './markdown';
 import './style.css';
 
 declare const NL_ARGS: string[];
@@ -120,6 +120,10 @@ async function updateFolder(file: MarkdownDocument): Promise<void> {
   }
 }
 
+function headingId(text: string): string {
+  return 'md-' + text.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M} _-]/gu, '').replaceAll(' ', '-');
+}
+
 function updateOutline(): void {
   const headings = Array.from(preview.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6'));
   if (!headings.length) {
@@ -129,10 +133,16 @@ function updateOutline(): void {
 
   const topLevel = Math.min(...headings.map((heading) => Number(heading.tagName[1])));
   const rows = document.createDocumentFragment();
-  headings.forEach((heading, index) => {
-    const id = 'heading-' + index;
-    heading.id = id;
+  const used = new Map<string, number>();
+  headings.forEach((heading) => {
     const text = heading.textContent?.trim() || '未命名标题';
+    const base = headingId(text);
+    let id = base;
+    let suffix = used.get(base) ?? 0;
+    while (used.has(id)) id = base + '-' + ++suffix;
+    used.set(base, suffix);
+    used.set(id, 0);
+    heading.id = id;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = button.title = text;
@@ -154,7 +164,7 @@ function refreshPreview(): void {
   if (rendered?.path === path && rendered.text === text) return;
   const scrollTop = rendered?.path === path ? readingPanel.scrollTop : 0;
   rendered?.dispose();
-  rendered = { path, text, dispose: renderMarkdown(preview, text, path) };
+  rendered = { path, text, dispose: renderMarkdown(preview, text, path, followLink) };
   readingPanel.scrollTop = scrollTop;
   updateOutline();
 }
@@ -192,7 +202,34 @@ async function canDiscardChanges(): Promise<boolean> {
   });
 }
 
-async function openDocument(path: string, focus: FocusOptions = {}): Promise<void> {
+function jumpToHeading(fragment: string): void {
+  if (!fragment) {
+    readingPanel.scrollTop = 0;
+    return;
+  }
+  const heading = document.getElementById(headingId(fragment));
+  if (!heading) {
+    setStatus('找不到标题「' + fragment + '」', true);
+    return;
+  }
+  heading.scrollIntoView({ block: 'start' });
+  setStatus(isDirty() ? '未保存' : '已跳转到「' + heading.textContent + '」');
+}
+
+function followLink(link: MarkdownLink): void {
+  void runAction(async () => {
+    if ('url' in link) {
+      await os.open(link.url);
+    } else if (link.path.toLowerCase() === currentFile?.path.toLowerCase()) {
+      refreshPreview();
+      jumpToHeading(link.fragment);
+    } else {
+      await openDocument(link.path, {}, link.fragment);
+    }
+  });
+}
+
+async function openDocument(path: string, focus: FocusOptions = {}, fragment = ''): Promise<void> {
   if (!(await canDiscardChanges())) return;
   const file = await loadDocument(path);
   currentFile = file;
@@ -206,6 +243,7 @@ async function openDocument(path: string, focus: FocusOptions = {}): Promise<voi
   if (rendered?.path !== file.path) showPlaceholder(outline, '正在读取文档大纲…');
   setView(view, focus);
   setStatus('已打开');
+  if (fragment) jumpToHeading(fragment);
   void updateFolder(file);
 }
 

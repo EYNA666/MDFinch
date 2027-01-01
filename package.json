@@ -1,6 +1,6 @@
 {
   "name": "mdfinch",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "description": "MDFinch is a lightweight offline Markdown viewer and editor for Windows.",
   "private": true,
   "type": "module",
